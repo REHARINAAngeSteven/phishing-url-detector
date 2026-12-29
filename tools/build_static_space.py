@@ -14,11 +14,13 @@ Contenu produit :
       index.html, style.css, app.js     <- interface (copiée depuis front/)
       pyodide-backend.js                <- charge Pyodide et expose predict()
       py/feature_extractor.py, lexicons.py, validation.py, predict_static.py
-      model/forest.npz                  <- Random Forest exporté (arbres en tableaux numpy)
+      model/forest.b64                  <- Random Forest exporté (tableaux numpy .npz encodés en base64)
       model/feature_list.json
       README.md                         <- en-tête Hugging Face (sdk: static)
 """
 
+import base64
+import io
 import json
 import shutil
 import sys
@@ -35,6 +37,8 @@ OUT = ROOT / "static_space"
 
 
 def export_forest(out_file: Path) -> None:
+    """Écrit le modèle en TEXTE (base64) : Hugging Face refuse les fichiers binaires
+    dans un Space sans stockage Xet/LFS."""
     model = joblib.load(ROOT / "models" / "best_model.joblib")
     scaler = joblib.load(ROOT / "models" / "scaler.joblib")
     le = joblib.load(ROOT / "models" / "label_encoder.joblib")
@@ -58,8 +62,9 @@ def export_forest(out_file: Path) -> None:
         pphish.append((v[:, phishing_idx] / v.sum(axis=1)).astype(np.float64))
         offset += t.node_count
 
+    buffer = io.BytesIO()
     np.savez_compressed(
-        out_file,
+        buffer,
         feature=np.concatenate(feature),
         threshold=np.concatenate(threshold),
         left=np.concatenate(left),
@@ -69,6 +74,7 @@ def export_forest(out_file: Path) -> None:
         mean=scaler.mean_.astype(np.float64),
         scale=scaler.scale_.astype(np.float64),
     )
+    out_file.write_text(base64.b64encode(buffer.getvalue()).decode("ascii"), encoding="ascii")
 
 
 def main() -> None:
@@ -78,7 +84,7 @@ def main() -> None:
     (OUT / "model").mkdir()
 
     # 1. Modèle
-    export_forest(OUT / "model" / "forest.npz")
+    export_forest(OUT / "model" / "forest.b64")
     shutil.copy(ROOT / "models" / "feature_list.json", OUT / "model" / "feature_list.json")
 
     # 2. Code Python exécuté dans le navigateur

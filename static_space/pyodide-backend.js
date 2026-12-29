@@ -48,17 +48,17 @@
         for (const name of PY_FILES) {
             pyodide.FS.writeFile("/app/py/" + name, await fetchBytes("py/" + name));
         }
-        pyodide.FS.writeFile("/app/forest.npz", await fetchBytes("model/forest.npz"));
+        pyodide.FS.writeFile("/app/forest.b64", await fetchBytes("model/forest.b64"));
         pyodide.FS.writeFile("/app/feature_list.json", await fetchBytes("model/feature_list.json"));
 
         await pyodide.runPythonAsync(`
-import sys, json
+import sys, json, base64
 sys.path.insert(0, "/app/py")
 from predict_static import StaticPredictor
 from validation import check_url
 
 predictor = StaticPredictor(
-    open("/app/forest.npz", "rb").read(),
+    base64.b64decode(open("/app/forest.b64", encoding="ascii").read()),
     open("/app/feature_list.json", encoding="utf-8").read(),
 )
 
