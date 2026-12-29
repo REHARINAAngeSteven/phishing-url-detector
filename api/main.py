@@ -15,6 +15,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 # Ajouter src/ au path pour importer le pipeline de prédiction existant
 SRC_DIR = Path(__file__).resolve().parent.parent / "src"
@@ -23,6 +24,7 @@ sys.path.insert(0, str(SRC_DIR))
 from predict import PhishingPredictor  # noqa: E402
 
 from api.schemas import HealthResponse, URLRequest, URLResponse  # noqa: E402
+from api.validation import check_url  # noqa: E402
 
 app = FastAPI(
     title="Phishing URL Detector API",
@@ -55,7 +57,7 @@ except Exception as exc:  # le modèle est peut-être absent / corrompu
     _LOAD_ERROR = str(exc)
 
 
-@app.get("/", tags=["root"])
+@app.get("/api", tags=["root"])
 def root():
     return {
         "message": "Phishing URL Detector API is running",
@@ -69,10 +71,12 @@ def root():
 def predict(req: URLRequest):
     if not MODEL_LOADED:
         raise HTTPException(status_code=503, detail=f"Modèle indisponible : {_LOAD_ERROR}")
-    if not req.url or not req.url.strip():
-        raise HTTPException(status_code=400, detail="L'URL ne peut pas être vide.")
     try:
-        result = predictor.predict(req.url.strip())
+        url = check_url(req.url)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    try:
+        result = predictor.predict(url)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Erreur d'extraction/prédiction : {exc}")
     return URLResponse(
@@ -85,3 +89,10 @@ def predict(req: URLRequest):
 @app.get("/health", response_model=HealthResponse)
 def health():
     return HealthResponse(status="ok" if MODEL_LOADED else "degraded", model_loaded=MODEL_LOADED)
+
+
+# --- Interface web (dossier front/) ---
+# Montée EN DERNIER : sinon elle masquerait /predict, /health et /docs.
+FRONT_DIR = Path(__file__).resolve().parent.parent / "front"
+if FRONT_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=FRONT_DIR, html=True), name="front")

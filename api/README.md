@@ -48,7 +48,11 @@ FastAPI génère la documentation automatiquement :
 
 ### `GET /`
 
-Message de bienvenue + liens utiles.
+Sert l'**interface web** (dossier `front/`).
+
+### `GET /api`
+
+Message de bienvenue + liens utiles (JSON).
 
 **Réponse 200 :**
 ```json
@@ -133,7 +137,7 @@ print(r.json())
 | Code | Signification | Cause |
 |------|---------------|-------|
 | 200 | OK | requête réussie |
-| 400 | Bad Request | `url` vide |
+| 400 | Bad Request | URL invalide : vide, sans `http://` ou `https://`, mal formée, avec des espaces, domaine invalide, plus de 2048 caractères (validation dans `api/validation.py`) |
 | 422 | Unprocessable Entity | JSON invalide / champ `url` manquant (validation Pydantic) |
 | 500 | Internal Server Error | erreur pendant l'extraction/prédiction |
 | 503 | Service Unavailable | modèle non chargé |
@@ -146,6 +150,7 @@ print(r.json())
 api/
 ├── __init__.py    # package Python
 ├── schemas.py     # schémas Pydantic (URLRequest, URLResponse, HealthResponse)
+├── validation.py  # validation de l'URL avant prédiction
 ├── main.py        # application FastAPI + endpoints
 └── README.md      # ce fichier
 ```
@@ -167,6 +172,9 @@ POST /predict {"url": "..."}
 Pydantic valide l'entrée         (schemas.URLRequest)
         │
         ▼
+check_url() valide l'URL         (validation.py → 400 si invalide)
+        │
+        ▼
 PhishingPredictor.predict()      (src/predict.py)
         │
         ├─ extract_features()    → 52 features   (src/feature_extractor.py)
@@ -185,3 +193,12 @@ Réponse JSON
 ## 👤 Responsable
 
 **Membre 3 — Backend/API** (branche `feature/api`).
+
+---
+
+## 🧪 Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest -v
+```

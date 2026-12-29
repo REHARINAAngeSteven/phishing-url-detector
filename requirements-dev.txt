@@ -20,6 +20,6 @@ seaborn==0.13.2
 # --- Téléchargement du dataset ---
 kagglehub==1.0.2
 
-# --- Tests (Membre 5 — à décommenter) ---
-# pytest==8.3.4
-# pytest-cov==6.0.0
+# --- Tests ---
+pytest==9.2.0
+httpx==0.29.0   # requis par fastapi.testclient
