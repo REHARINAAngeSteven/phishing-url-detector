@@ -107,6 +107,43 @@ function showError(message) {
 
 // ---------- Appels à l'API ----------
 
+// ---------- Accès au modèle ----------
+// Deux façons de joindre le modèle, même contrat {url, prediction, confidence} :
+//  - API FastAPI (défaut) : fetch("/predict")
+//  - Navigateur (Space Hugging Face « static ») : pyodide-backend.js définit window.PHISH_BACKEND
+
+const httpBackend = {
+    async health() {
+        try {
+            const response = await fetch("/health");
+            const data = await response.json();
+            return response.ok && data.model_loaded
+                ? { ok: true }
+                : { ok: false, message: "● Modèle indisponible" };
+        } catch (e) {
+            return { ok: false, message: "● Serveur injoignable" };
+        }
+    },
+    async predict(url) {
+        const response = await fetch("/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url }),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            // 400 : "detail" est une phrase (URL invalide) ; 422 : liste (champ manquant)
+            const err = new Error(typeof data.detail === "string" ? data.detail : "Requête invalide.");
+            err.userError = true;
+            throw err;
+        }
+        return data;
+    },
+    loadingLabel: "● Vérification…",
+};
+
+const backend = window.PHISH_BACKEND || httpBackend;
+
 async function analyze() {
     errorBox.hidden = true;
     const url = input.value.trim();
@@ -119,18 +156,7 @@ async function analyze() {
     btn.textContent = "Analyse en cours…";
 
     try {
-        const response = await fetch("/predict", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ url }),
-        });
-        const data = await response.json();
-
-        if (!response.ok) {
-            // 400 : "detail" est une phrase (URL invalide) ; 422 : liste (champ manquant)
-            showError(typeof data.detail === "string" ? data.detail : "Requête invalide.");
-            return;
-        }
+        const data = await backend.predict(url);
 
         showResult(data);
 
@@ -147,7 +173,7 @@ async function analyze() {
         renderStats();
         renderHistory();
     } catch (e) {
-        showError("Impossible de joindre le serveur. Réessayez dans un instant.");
+        showError(e.userError ? e.message : "Impossible de joindre le modèle. Réessayez dans un instant.");
     } finally {
         btn.disabled = false;
         btn.textContent = "🔍 Analyser l'URL";
@@ -155,18 +181,11 @@ async function analyze() {
 }
 
 async function checkHealth() {
-    try {
-        const response = await fetch("/health");
-        const data = await response.json();
-        const ok = response.ok && data.model_loaded;
-        statusBadge.textContent = ok ? "● Système prêt" : "● Modèle indisponible";
-        statusBadge.style.color = ok ? "" : "#c53030";
-        statusBadge.style.background = ok ? "" : "#ffe8e8";
-    } catch (e) {
-        statusBadge.textContent = "● Serveur injoignable";
-        statusBadge.style.color = "#c53030";
-        statusBadge.style.background = "#ffe8e8";
-    }
+    statusBadge.textContent = backend.loadingLabel;
+    const result = await backend.health();
+    statusBadge.textContent = result.ok ? "● Système prêt" : (result.message || "● Indisponible");
+    statusBadge.style.color = result.ok ? "" : "#c53030";
+    statusBadge.style.background = result.ok ? "" : "#ffe8e8";
 }
 
 // ---------- Démarrage ----------

@@ -1,20 +1,10 @@
----
-title: Phishing URL Detector
-emoji: 🛡️
-colorFrom: green
-colorTo: blue
-sdk: docker
-app_port: 7860
-pinned: false
----
-
 # 🔐 Phishing URL Detector
 
 Détection automatique des URLs de phishing à l'aide du Machine Learning.
 
 > 👥 **Nouveau dans l'équipe ?** Lire le [TEAM_GUIDE.md](./TEAM_GUIDE.md)
 
-**État** : Machine Learning, API FastAPI et interface web terminés — déploiement Hugging Face Spaces
+**État** : Machine Learning, API FastAPI, interface web et déploiement Hugging Face (Space Static + Pyodide) terminés
 
 ---
 
@@ -30,6 +20,20 @@ uvicorn api.main:app --reload
 - Détails des endpoints : [api/README.md](./api/README.md)
 
 ![Architecture](./docs/architecture.png)
+
+### ☁️ Déploiement sur Hugging Face Spaces (Space « Static » + Pyodide)
+
+Les Spaces Docker/Gradio de Hugging Face sont payants. Le déploiement final utilise donc un Space
+**Static** : le même code Python (extraction des 52 features + Random Forest) s'exécute **dans le
+navigateur** grâce à Pyodide (Python / WebAssembly). Aucune URL n'est envoyée à un serveur.
+
+```bash
+python tools/build_static_space.py    # génère static_space/ (interface + code Python + modèle exporté)
+```
+
+Le contenu de `static_space/` est ensuite poussé tel quel sur le Space. L'API FastAPI (`api/`)
+reste le endpoint HTTP du projet (exécution locale : `uvicorn api.main:app`) ; le `Dockerfile`
+permet de la déployer sur tout hébergeur Docker.
 
 ---
 
