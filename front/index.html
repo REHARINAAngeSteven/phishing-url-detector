@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing URL Detector</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span class="logo-icon">🛡</span>
+            <div>
+                <h2>PhishGuard</h2>
+                <small>URL Security System</small>
+            </div>
+        </div>
+
+        <p class="menu-title">MENU PRINCIPAL</p>
+
+        <nav>
+            <a href="#" class="active">▦ Dashboard</a>
+            <a href="#detection">⌕ Détection URL</a>
+            <a href="#historique">◷ Historique</a>
+            <a href="#apropos">ⓘ À propos</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="security-card">
+                <span>🛡</span>
+                <h4>Votre sécurité</h4>
+                <p>Protégez-vous contre les sites frauduleux.</p>
+            </div>
+
+            <p class="version">Version 1.0.0</p>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="header">
+            <div>
+                <h2>Dashboard</h2>
+                <p>Bienvenue sur votre système de détection de phishing.</p>
+            </div>
+
+            <div class="profile">
+                <div class="profile-icon">👤</div>
+                <div>
+                    <strong>Utilisateur</strong>
+                    <small>Compte personnel</small>
+                </div>
+            </div>
+        </header>
+
+
+        <!-- WELCOME -->
+        <section class="welcome">
+            <div>
+                <span class="welcome-label">CYBERSÉCURITÉ INTELLIGENTE</span>
+                <h1>Détectez les URL malveillantes<br>
+                    en toute simplicité.</h1>
+                <p>
+                    Analysez vos liens grâce à notre système
+                    intelligent basé sur le Machine Learning.
+                </p>
+                <a href="#detection" class="welcome-btn">
+                    Analyser une URL →
+                </a>
+            </div>
+
+            <div class="shield">
+                🛡️
+            </div>
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="statistics">
+
+            <div class="stat-card">
+                <div class="stat-icon blue">⌕</div>
+                <p>Total des analyses</p>
+                <h2>1 250</h2>
+                <small>URL analysées</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">✓</div>
+                <p>URL légitimes</p>
+                <h2>920</h2>
+                <small>Sites fiables détectés</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon red">⚠</div>
+                <p>URL suspectes</p>
+                <h2>330</h2>
+                <small>Menaces potentielles</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon purple">◈</div>
+                <p>Précision du modèle</p>
+                <h2>90.2%</h2>
+                <small>Performance du modèle</small>
+            </div>
+
+        </section>
+
+
+        <!-- URL DETECTION -->
+        <section class="detection-section" id="detection">
+
+            <div class="section-heading">
+                <div>
+                    <h2>🔍 Détection d'une URL</h2>
+                    <p>Entrez une adresse web pour vérifier sa sécurité.</p>
+                </div>
+                <span class="online">● Système prêt</span>
+            </div>
+
+            <div class="scanner">
+
+                <label for="url">Adresse URL à analyser</label>
+
+                <div class="input-group">
+                    <span>🌐</span>
+                    <input
+                        type="url"
+                        id="url"
+                        placeholder="https://www.exemple.com"
+                    >
+                </div>
+
+                <button type="button" class="analyze-btn">
+                    🔍 Analyser l'URL
+                </button>
+
+                <p class="privacy">
+                    🔒 L'analyse repose sur les caractéristiques de l'URL.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- RESULT -->
+        <section class="result-section">
+
+            <div class="result-header">
+                <h2>Résultat de l'analyse</h2>
+                <span>Exemple de présentation</span>
+            </div>
+
+            <div class="result-card">
+
+                <div class="result-icon">✓</div>
+
+                <div class="result-info">
+                    <h3>URL légitime</h3>
+                    <p>
+                        https://www.google.com
+                    </p>
+                    <small>
+                        Cette adresse est classée comme légitime.
+                    </small>
+                </div>
+
+                <div class="result-status">
+                    <span class="safe">LÉGITIME</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- HISTORY -->
+        <section class="history-section" id="historique">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Historique des analyses</h2>
+                    <p>Consultez les dernières URL analysées.</p>
+                </div>
+
+                <a href="#" class="view-all">Voir tout →</a>
+            </div>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ADRESSE URL</th>
+                            <th>DATE</th>
+                            <th>RÉSULTAT</th>
+                            <th>STATUT</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>https://www.google.com</td>
+                            <td>29/12/2026</td>
+                            <td>90%</td>
+                            <td><span class="badge-safe">Légitime</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>http://secure-login-example.com</td>
+                            <td>29/12/2026</td>
+                            <td>95%</td>
+                            <td><span class="badge-danger">Phishing</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>https://www.wikipedia.org</td>
+                            <td>28/12/2026</td>
+                            <td>92%</td>
+                            <td><span class="badge-safe">Légitime</span></td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- ABOUT -->
+        <footer id="apropos">
+            <h3>PhishGuard</h3>
+            <p>
+                Système intelligent de détection des URL de phishing
+                basé sur le Machine Learning.
+            </p>
+            <small>© 2026 - Phishing URL Detector | Tous droits réservés.</small>
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
