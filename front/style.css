@@ -547,3 +547,59 @@ footer small {
         flex-wrap: wrap;
     }
 }
+
+/* ====================================================================
+   AJOUTS POUR L'INTÉGRATION AVEC L'API (app.js)
+   ==================================================================== */
+
+/* Sans cette règle, display:flex (ex. .result-card) ignore l'attribut hidden */
+[hidden] {
+    display: none !important;
+}
+
+.form-error {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #ffe4e4;
+    color: #d94343;
+    font-size: 13px;
+}
+
+.analyze-btn:disabled {
+    background: #9bd9c3;
+    cursor: wait;
+}
+
+.result-empty {
+    color: #8994a7;
+    font-size: 13px;
+    padding: 10px 0;
+}
+
+/* Résultat « phishing » (le style de base du dépôt est le style « légitime ») */
+.result-card.danger-card {
+    background: #fff4f4;
+    border-color: #f6c6c6;
+}
+
+.danger-card .result-icon {
+    background: #e04f4f;
+}
+
+.danger-card .result-info h3 {
+    color: #d94343;
+}
+
+.danger-card .result-info small {
+    color: #a87a7a;
+}
+
+.danger {
+    background: #ffe4e4;
+    color: #d94343;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}

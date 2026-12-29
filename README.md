@@ -1,10 +1,35 @@
+---
+title: Phishing URL Detector
+emoji: 🛡️
+colorFrom: green
+colorTo: blue
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # 🔐 Phishing URL Detector
 
 Détection automatique des URLs de phishing à l'aide du Machine Learning.
 
 > 👥 **Nouveau dans l'équipe ?** Lire le [TEAM_GUIDE.md](./TEAM_GUIDE.md)
 
-**État** : Machine Learning terminé — Backend/UI en cours
+**État** : Machine Learning, API FastAPI et interface web terminés — déploiement Hugging Face Spaces
+
+---
+
+## 🚀 Lancer l'application
+
+```bash
+pip install -r requirements-dev.txt
+uvicorn api.main:app --reload
+```
+
+- Interface web : http://127.0.0.1:8000/
+- Documentation de l'API (Swagger) : http://127.0.0.1:8000/docs
+- Détails des endpoints : [api/README.md](./api/README.md)
+
+![Architecture](./docs/architecture.png)
 
 ---
 

@@ -1,0 +1,16 @@
+# Dépendances minimales pour l'API + l'interface web (utilisé par le Dockerfile).
+# Le requirements.txt complet (notebooks, Jupyter...) est trop lourd pour le déploiement.
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.10.4
+starlette==0.41.3
+anyio==4.16.0
+numpy==2.5.2
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.0
+joblib==1.5.3
+threadpoolctl==3.8.0
+tldextract==5.3.2
+requests==2.34.2
+beautifulsoup4==4.15.0
