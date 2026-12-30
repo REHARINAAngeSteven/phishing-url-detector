@@ -1,4 +1,4 @@
-// app.js — interface PhishGuard : appelle l'API FastAPI (/predict, /health)
+// Interface PhishGuard : conserve le contrat commun aux backends API et Pyodide.
 
 const $ = (id) => document.getElementById(id);
 
@@ -14,6 +14,31 @@ const PREVIEW_ROWS = 5;
 let showAll = false;
 let state = loadState();
 
+const pages = {
+    dashboard: {
+        title: "Vue d’ensemble",
+        description: "Retrouvez en un coup d’œil l’activité de vos analyses.",
+    },
+    scan: {
+        title: "Analyser une URL",
+        description: "Vérifiez un lien avant de l’ouvrir.",
+    },
+    history: {
+        title: "Historique",
+        description: "Consultez les URL récemment vérifiées sur cet appareil.",
+    },
+    about: {
+        title: "À propos",
+        description: "Découvrez le fonctionnement et les limites de PhishGuard.",
+    },
+};
+
+const legacyPages = {
+    detection: "scan",
+    historique: "history",
+    apropos: "about",
+};
+
 // ---------- Stockage local (compteurs + historique, dans le navigateur) ----------
 
 function loadState() {
@@ -28,6 +53,31 @@ function saveState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignoré */ }
 }
 
+// ---------- Navigation entre les vues ----------
+
+function updatePage() {
+    const hash = window.location.hash.slice(1);
+    const requestedPage = legacyPages[hash] || hash;
+    const currentPage = Object.prototype.hasOwnProperty.call(pages, requestedPage)
+        ? requestedPage
+        : "dashboard";
+
+    document.querySelectorAll(".page-view").forEach((view) => {
+        view.hidden = view.dataset.page !== currentPage;
+    });
+
+    document.querySelectorAll("[data-page-link]").forEach((link) => {
+        const isCurrent = link.dataset.pageLink === currentPage;
+        link.classList.toggle("active", isCurrent);
+        if (isCurrent) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+    });
+
+    $("page-title").textContent = pages[currentPage].title;
+    $("page-description").textContent = pages[currentPage].description;
+    document.title = `${pages[currentPage].title} | PhishGuard`;
+}
+
 // ---------- Affichage ----------
 
 function renderStats() {
@@ -40,6 +90,21 @@ function pct(x) {
     return (x * 100).toFixed(1).replace(".", ",") + " %";
 }
 
+function renderDashboardActivity() {
+    const latest = state.history[0];
+    $("latest-empty").hidden = Boolean(latest);
+    $("latest-activity").hidden = !latest;
+    if (!latest) return;
+
+    const isPhishing = latest.prediction === "phishing";
+    $("latest-url").textContent = latest.url;
+    $("latest-date").textContent = latest.date;
+    $("latest-indicator").textContent = isPhishing ? "!" : "✓";
+    $("latest-indicator").className = `latest-indicator ${isPhishing ? "is-danger" : "is-safe"}`;
+    $("latest-status").textContent = isPhishing ? "Suspecte" : "Légitime";
+    $("latest-status").className = `result-tag ${isPhishing ? "tag-danger" : "tag-safe"}`;
+}
+
 function renderHistory() {
     const body = $("history-body");
     body.replaceChildren();
@@ -47,13 +112,14 @@ function renderHistory() {
     const rows = showAll ? state.history : state.history.slice(0, PREVIEW_ROWS);
     $("history-empty").hidden = state.history.length > 0;
     $("view-all").hidden = state.history.length <= PREVIEW_ROWS;
-    $("view-all").textContent = showAll ? "Voir moins ←" : "Voir tout →";
+    $("view-all").textContent = showAll ? "Voir moins ↑" : "Voir tout ↓";
 
     for (const item of rows) {
         const tr = document.createElement("tr");
 
         const tdUrl = document.createElement("td");
-        tdUrl.textContent = item.url;            // textContent : jamais innerHTML avec une URL saisie
+        tdUrl.className = "url-cell";
+        tdUrl.textContent = item.url;
 
         const tdDate = document.createElement("td");
         tdDate.textContent = item.date;
@@ -64,7 +130,7 @@ function renderHistory() {
         const tdStatus = document.createElement("td");
         const badge = document.createElement("span");
         const isPhishing = item.prediction === "phishing";
-        badge.className = isPhishing ? "badge-danger" : "badge-safe";
+        badge.className = `result-tag ${isPhishing ? "tag-danger" : "tag-safe"}`;
         badge.textContent = isPhishing ? "Phishing" : "Légitime";
         tdStatus.appendChild(badge);
 
@@ -73,8 +139,8 @@ function renderHistory() {
     }
 }
 
-// L'API renvoie "confidence" = probabilité que l'URL soit du phishing (0 à 1).
-// La confiance du modèle dans SON verdict est la plus grande des deux probabilités.
+// La réponse indique le risque de phishing ; le verdict du modèle est la plus
+// grande des probabilités phishing et légitime.
 function modelConfidence(pPhishing) {
     return Math.max(pPhishing, 1 - pPhishing);
 }
@@ -85,9 +151,9 @@ function showResult(data) {
 
     $("result-empty").hidden = true;
     card.hidden = false;
-    card.className = "result-card " + (isPhishing ? "danger-card" : "safe-card");
+    card.className = `result-card ${isPhishing ? "danger-card" : "safe-card"}`;
 
-    $("result-icon").textContent = isPhishing ? "⚠" : "✓";
+    $("result-icon").textContent = isPhishing ? "!" : "✓";
     $("result-title").textContent = isPhishing ? "URL suspecte (phishing probable)" : "URL légitime";
     $("result-url").textContent = data.url;
     $("result-message").textContent =
@@ -96,7 +162,7 @@ function showResult(data) {
         "Le modèle donne une estimation, pas une certitude.";
 
     const badge = $("result-badge");
-    badge.className = isPhishing ? "danger" : "safe";
+    badge.className = `result-tag ${isPhishing ? "tag-danger" : "tag-safe"}`;
     badge.textContent = isPhishing ? "PHISHING" : "LÉGITIME";
 }
 
@@ -105,12 +171,9 @@ function showError(message) {
     errorBox.hidden = false;
 }
 
-// ---------- Appels à l'API ----------
-
 // ---------- Accès au modèle ----------
-// Deux façons de joindre le modèle, même contrat {url, prediction, confidence} :
-//  - API FastAPI (défaut) : fetch("/predict")
-//  - Navigateur (Space Hugging Face « static ») : pyodide-backend.js définit window.PHISH_BACKEND
+// Deux backends partagent le contrat {url, prediction, confidence} :
+// API FastAPI (/predict) ou navigateur via window.PHISH_BACKEND (Pyodide).
 
 const httpBackend = {
     async health() {
@@ -132,7 +195,6 @@ const httpBackend = {
         });
         const data = await response.json();
         if (!response.ok) {
-            // 400 : "detail" est une phrase (URL invalide) ; 422 : liste (champ manquant)
             const err = new Error(typeof data.detail === "string" ? data.detail : "Requête invalide.");
             err.userError = true;
             throw err;
@@ -149,6 +211,7 @@ async function analyze() {
     const url = input.value.trim();
     if (!url) {
         showError("Veuillez entrer une URL.");
+        input.focus();
         return;
     }
 
@@ -157,11 +220,11 @@ async function analyze() {
 
     try {
         const data = await backend.predict(url);
-
         showResult(data);
 
         state.total += 1;
-        if (data.prediction === "phishing") state.phishing += 1; else state.safe += 1;
+        if (data.prediction === "phishing") state.phishing += 1;
+        else state.safe += 1;
         state.history.unshift({
             url: data.url,
             prediction: data.prediction,
@@ -171,12 +234,13 @@ async function analyze() {
         state.history = state.history.slice(0, MAX_HISTORY);
         saveState();
         renderStats();
+        renderDashboardActivity();
         renderHistory();
     } catch (e) {
         showError(e.userError ? e.message : "Impossible de joindre le modèle. Réessayez dans un instant.");
     } finally {
         btn.disabled = false;
-        btn.textContent = "🔍 Analyser l'URL";
+        btn.innerHTML = '<span aria-hidden="true">⌕</span> Analyser l’URL';
     }
 }
 
@@ -184,20 +248,24 @@ async function checkHealth() {
     statusBadge.textContent = backend.loadingLabel;
     const result = await backend.health();
     statusBadge.textContent = result.ok ? "● Système prêt" : (result.message || "● Indisponible");
-    statusBadge.style.color = result.ok ? "" : "#c53030";
-    statusBadge.style.background = result.ok ? "" : "#ffe8e8";
+    statusBadge.classList.toggle("is-offline", !result.ok);
 }
 
 // ---------- Démarrage ----------
 
 btn.addEventListener("click", analyze);
-input.addEventListener("keydown", (e) => { if (e.key === "Enter") analyze(); });
+input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") analyze();
+});
 $("view-all").addEventListener("click", (e) => {
     e.preventDefault();
     showAll = !showAll;
     renderHistory();
 });
+window.addEventListener("hashchange", updatePage);
 
+updatePage();
 renderStats();
+renderDashboardActivity();
 renderHistory();
 checkHealth();
