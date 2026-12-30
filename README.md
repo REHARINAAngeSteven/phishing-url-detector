@@ -19,6 +19,9 @@ uvicorn api.main:app --reload
 - Documentation de l'API (Swagger) : http://127.0.0.1:8000/docs
 - Détails des endpoints : [api/README.md](./api/README.md)
 
+L'interface web propose quatre vues (vue d'ensemble, analyse, historique et à propos).
+Les compteurs et les 20 dernières analyses sont conservés dans le stockage local du navigateur.
+
 ![Architecture](./docs/architecture.png)
 
 ### ☁️ Déploiement sur Hugging Face Spaces (Space « Static » + Pyodide)

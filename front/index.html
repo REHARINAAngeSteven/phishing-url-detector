@@ -3,242 +3,288 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Phishing URL Detector</title>
+    <meta name="theme-color" content="#101b2d">
+    <meta name="description" content="Analysez une URL et consultez son niveau de risque avec PhishGuard.">
+    <title>PhishGuard — Détection d’URL</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="#dashboard" aria-label="PhishGuard, accueil">
+                <span class="brand-mark" aria-hidden="true">P</span>
+                <span class="brand-copy">
+                    <strong>PhishGuard</strong>
+                    <small>URL SECURITY</small>
+                </span>
+            </a>
 
-<div class="container">
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-
-        <div class="logo">
-            <span class="logo-icon">🛡</span>
-            <div>
-                <h2>PhishGuard</h2>
-                <small>URL Security System</small>
-            </div>
-        </div>
-
-        <p class="menu-title">MENU PRINCIPAL</p>
-
-        <nav>
-            <a href="#" class="active">▦ Dashboard</a>
-            <a href="#detection">⌕ Détection URL</a>
-            <a href="#historique">◷ Historique</a>
-            <a href="#apropos">ⓘ À propos</a>
-        </nav>
-
-        <div class="sidebar-bottom">
-            <div class="security-card">
-                <span>🛡</span>
-                <h4>Votre sécurité</h4>
-                <p>Protégez-vous contre les sites frauduleux.</p>
-            </div>
-
-            <p class="version">Version 1.0.0</p>
-        </div>
-
-    </aside>
-
-
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
-
-        <!-- HEADER -->
-        <header class="header">
-            <div>
-                <h2>Dashboard</h2>
-                <p>Bienvenue sur votre système de détection de phishing.</p>
-            </div>
-
-            <div class="profile">
-                <div class="profile-icon">👤</div>
-                <div>
-                    <strong>Utilisateur</strong>
-                    <small>Compte personnel</small>
-                </div>
-            </div>
-        </header>
-
-
-        <!-- WELCOME -->
-        <section class="welcome">
-            <div>
-                <span class="welcome-label">CYBERSÉCURITÉ INTELLIGENTE</span>
-                <h1>Détectez les URL malveillantes<br>
-                    en toute simplicité.</h1>
-                <p>
-                    Analysez vos liens grâce à notre système
-                    intelligent basé sur le Machine Learning.
-                </p>
-                <a href="#detection" class="welcome-btn">
-                    Analyser une URL →
+            <p class="nav-caption">ESPACE DE TRAVAIL</p>
+            <nav class="main-nav" aria-label="Navigation principale">
+                <a href="#dashboard" data-page-link="dashboard">
+                    <span class="nav-icon" aria-hidden="true">◫</span>
+                    <span>Vue d’ensemble</span>
                 </a>
-            </div>
+                <a href="#scan" data-page-link="scan">
+                    <span class="nav-icon" aria-hidden="true">⌕</span>
+                    <span>Analyser une URL</span>
+                </a>
+                <a href="#history" data-page-link="history">
+                    <span class="nav-icon" aria-hidden="true">◷</span>
+                    <span>Historique</span>
+                </a>
+                <a href="#about" data-page-link="about">
+                    <span class="nav-icon" aria-hidden="true">ⓘ</span>
+                    <span>À propos</span>
+                </a>
+            </nav>
 
-            <div class="shield">
-                🛡️
-            </div>
-        </section>
-
-
-        <!-- STATISTICS (compteurs réels de vos analyses) -->
-        <section class="statistics">
-
-            <div class="stat-card">
-                <div class="stat-icon blue">⌕</div>
-                <p>Total des analyses</p>
-                <h2 id="stat-total">0</h2>
-                <small>URL analysées</small>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon green">✓</div>
-                <p>URL légitimes</p>
-                <h2 id="stat-safe">0</h2>
-                <small>Sites fiables détectés</small>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon red">⚠</div>
-                <p>URL suspectes</p>
-                <h2 id="stat-phishing">0</h2>
-                <small>Menaces potentielles</small>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon purple">◈</div>
-                <p>Précision du modèle</p>
-                <h2>90.2%</h2>
-                <small>Performance du modèle</small>
-            </div>
-
-        </section>
-
-
-        <!-- URL DETECTION -->
-        <section class="detection-section" id="detection">
-
-            <div class="section-heading">
-                <div>
-                    <h2>🔍 Détection d'une URL</h2>
-                    <p>Entrez une adresse web pour vérifier sa sécurité.</p>
+            <div class="sidebar-bottom">
+                <div class="sidebar-note">
+                    <span class="note-icon" aria-hidden="true">✦</span>
+                    <strong>Un doute sur un lien ?</strong>
+                    <p>Analysez l’adresse avant de l’ouvrir.</p>
+                    <a href="#scan">Lancer une analyse <span aria-hidden="true">→</span></a>
                 </div>
-                <span class="online" id="status">● Vérification…</span>
+                <p class="version">PHISHGUARD <span>•</span> v1.0</p>
             </div>
+        </aside>
 
-            <div class="scanner">
+        <main class="main-content">
+            <header class="topbar">
+                <div class="page-heading">
+                    <span class="eyebrow">PROTECTION NUMÉRIQUE</span>
+                    <h1 id="page-title">Vue d’ensemble</h1>
+                    <p id="page-description">Retrouvez en un coup d’œil l’activité de vos analyses.</p>
+                </div>
+                <div class="topbar-meta">
+                    <span class="status-pill" id="status" role="status">● Vérification…</span>
+                    <span class="user-avatar" aria-hidden="true">PG</span>
+                </div>
+            </header>
 
-                <label for="url">Adresse URL à analyser</label>
-
-                <div class="input-group">
-                    <span>🌐</span>
-                    <input
-                        type="text"
-                        id="url"
-                        placeholder="https://www.exemple.com"
-                        autocomplete="off"
-                        spellcheck="false"
-                    >
+            <section class="page-view" id="page-dashboard" data-page="dashboard">
+                <div class="hero">
+                    <div class="hero-copy">
+                        <span class="hero-kicker"><span aria-hidden="true">✦</span> ANALYSE INTELLIGENTE</span>
+                        <h2>Un lien vous semble étrange ?<br>Vérifiez-le avant de cliquer.</h2>
+                        <p>Obtenez une estimation du risque de phishing à partir des caractéristiques de l’adresse URL.</p>
+                        <a class="button button-primary hero-button" href="#scan">
+                            Analyser une URL <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                    <div class="hero-art" aria-hidden="true">
+                        <div class="orbit orbit-one"></div>
+                        <div class="orbit orbit-two"></div>
+                        <div class="shield-art"><span>✓</span></div>
+                        <span class="spark spark-one">✦</span>
+                        <span class="spark spark-two">✧</span>
+                    </div>
+                    <span class="hero-glow" aria-hidden="true"></span>
                 </div>
 
-                <p class="form-error" id="error" hidden></p>
-
-                <button type="button" class="analyze-btn" id="analyze-btn">
-                    🔍 Analyser l'URL
-                </button>
-
-                <p class="privacy">
-                    🔒 L'analyse repose sur les caractéristiques de l'URL.
-                </p>
-
-            </div>
-
-        </section>
-
-
-        <!-- RESULT -->
-        <section class="result-section">
-
-            <div class="result-header">
-                <h2>Résultat de l'analyse</h2>
-            </div>
-
-            <p class="result-empty" id="result-empty">
-                Aucune analyse pour le moment. Entrez une URL ci-dessus.
-            </p>
-
-            <div class="result-card" id="result-card" hidden>
-
-                <div class="result-icon" id="result-icon">✓</div>
-
-                <div class="result-info">
-                    <h3 id="result-title"></h3>
-                    <p id="result-url"></p>
-                    <small id="result-message"></small>
+                <div class="section-title">
+                    <div>
+                        <span class="eyebrow">VOTRE ACTIVITÉ</span>
+                        <h2>En quelques chiffres</h2>
+                    </div>
+                    <span class="local-label"><span aria-hidden="true">◷</span> Historique sur cet appareil</span>
                 </div>
 
-                <div class="result-status">
-                    <span id="result-badge"></span>
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-top"><span class="stat-icon icon-blue">⌕</span><span class="stat-label">Analyses réalisées</span></div>
+                        <strong id="stat-total">0</strong>
+                        <span class="stat-detail">depuis ce navigateur</span>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span class="stat-icon icon-green">✓</span><span class="stat-label">URL légitimes</span></div>
+                        <strong id="stat-safe">0</strong>
+                        <span class="stat-detail">classées comme légitimes</span>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span class="stat-icon icon-red">!</span><span class="stat-label">URL suspectes</span></div>
+                        <strong id="stat-phishing">0</strong>
+                        <span class="stat-detail">à vérifier avec prudence</span>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span class="stat-icon icon-violet">◈</span><span class="stat-label">Précision annoncée</span></div>
+                        <strong>90,2<span class="stat-suffix">%</span></strong>
+                        <span class="stat-detail">score de validation du modèle</span>
+                    </article>
                 </div>
 
-            </div>
-
-        </section>
-
-
-        <!-- HISTORY -->
-        <section class="history-section" id="historique">
-
-            <div class="section-heading">
-                <div>
-                    <h2>Historique des analyses</h2>
-                    <p>Consultez les dernières URL analysées.</p>
+                <div class="dashboard-bottom">
+                    <article class="content-card latest-card">
+                        <div class="card-heading">
+                            <div>
+                                <span class="eyebrow">DERNIÈRE ACTIVITÉ</span>
+                                <h2>Analyse récente</h2>
+                            </div>
+                            <a class="text-link" href="#history">Voir l’historique <span aria-hidden="true">→</span></a>
+                        </div>
+                        <div class="latest-empty" id="latest-empty">
+                            <span class="empty-icon" aria-hidden="true">⌕</span>
+                            <p>Vos dernières analyses apparaîtront ici.</p>
+                            <a href="#scan">Commencer une analyse</a>
+                        </div>
+                        <div class="latest-activity" id="latest-activity" hidden>
+                            <span class="latest-indicator" id="latest-indicator" aria-hidden="true">✓</span>
+                            <div class="latest-details">
+                                <strong id="latest-url"></strong>
+                                <span id="latest-date"></span>
+                            </div>
+                            <span class="result-tag" id="latest-status"></span>
+                        </div>
+                    </article>
+                    <article class="content-card tip-card">
+                        <span class="tip-mark" aria-hidden="true">i</span>
+                        <div>
+                            <span class="eyebrow">BON À SAVOIR</span>
+                            <h2>Une estimation, pas une garantie</h2>
+                            <p>Le résultat du modèle est indicatif. En cas de doute, n’ouvrez pas le lien et vérifiez l’adresse auprès de l’organisation concernée.</p>
+                        </div>
+                    </article>
                 </div>
+            </section>
 
-                <a href="#historique" class="view-all" id="view-all">Voir tout →</a>
-            </div>
+            <section class="page-view" id="page-scan" data-page="scan" hidden>
+                <div class="scan-layout">
+                    <div class="scan-main">
+                        <section class="content-card scan-card">
+                            <div class="card-heading">
+                                <div>
+                                    <span class="eyebrow">VÉRIFICATION DE LIEN</span>
+                                    <h2>Quelle URL souhaitez-vous analyser ?</h2>
+                                    <p class="muted-copy">Collez l’adresse complète ci-dessous pour lancer la vérification.</p>
+                                </div>
+                                <span class="scan-symbol" aria-hidden="true">⌕</span>
+                            </div>
 
-            <div class="table-container">
+                            <label for="url">Adresse URL</label>
+                            <div class="input-wrap">
+                                <span aria-hidden="true">↗</span>
+                                <input
+                                    type="text"
+                                    id="url"
+                                    placeholder="https://www.exemple.com"
+                                    autocomplete="url"
+                                    spellcheck="false"
+                                    aria-describedby="url-hint error"
+                                >
+                            </div>
+                            <p class="form-error" id="error" role="alert" hidden></p>
+                            <button type="button" class="button button-primary analyze-btn" id="analyze-btn">
+                                <span aria-hidden="true">⌕</span> Analyser l’URL
+                            </button>
+                            <p class="privacy-note" id="url-hint"><span aria-hidden="true">◇</span> L’analyse examine la structure de l’URL, sans visiter la page.</p>
+                        </section>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ADRESSE URL</th>
-                            <th>DATE</th>
-                            <th>CONFIANCE</th>
-                            <th>STATUT</th>
-                        </tr>
-                    </thead>
+                        <section class="content-card result-panel" aria-live="polite">
+                            <div class="card-heading result-heading">
+                                <div>
+                                    <span class="eyebrow">RÉSULTAT</span>
+                                    <h2>Verdict de l’analyse</h2>
+                                </div>
+                            </div>
+                            <p class="result-empty" id="result-empty">Aucune analyse pour le moment. Saisissez une URL pour commencer.</p>
+                            <div class="result-card" id="result-card" hidden>
+                                <div class="result-icon" id="result-icon">✓</div>
+                                <div class="result-info">
+                                    <h3 id="result-title"></h3>
+                                    <p id="result-url"></p>
+                                    <small id="result-message"></small>
+                                </div>
+                                <div class="result-status"><span id="result-badge"></span></div>
+                            </div>
+                        </section>
+                    </div>
 
-                    <tbody id="history-body">
-                    </tbody>
-                </table>
+                    <aside class="scan-aside">
+                        <section class="content-card checklist-card">
+                            <span class="eyebrow">LES BONS RÉFLEXES</span>
+                            <h2>Avant de cliquer</h2>
+                            <ul>
+                                <li><span>1</span><p>Vérifiez l’orthographe du nom de domaine.</p></li>
+                                <li><span>2</span><p>Méfiez-vous des demandes urgentes ou inattendues.</p></li>
+                                <li><span>3</span><p>Ne partagez jamais vos codes ou mots de passe via un lien douteux.</p></li>
+                            </ul>
+                        </section>
+                        <section class="notice-card">
+                            <span aria-hidden="true">!</span>
+                            <div><strong>Gardez votre vigilance</strong><p>Un verdict « légitime » ne garantit pas qu’un site soit sans danger.</p></div>
+                        </section>
+                    </aside>
+                </div>
+            </section>
 
-                <p class="result-empty" id="history-empty">Aucune analyse enregistrée.</p>
+            <section class="page-view" id="page-history" data-page="history" hidden>
+                <section class="content-card history-card">
+                    <div class="card-heading">
+                        <div>
+                            <span class="eyebrow">VOS VÉRIFICATIONS</span>
+                            <h2>Historique des analyses</h2>
+                            <p class="muted-copy">Les 20 dernières analyses enregistrées sur cet appareil.</p>
+                        </div>
+                        <a class="button button-secondary" href="#scan"><span aria-hidden="true">+</span> Nouvelle analyse</a>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ADRESSE URL</th>
+                                    <th>DATE</th>
+                                    <th>CONFIANCE DU MODÈLE</th>
+                                    <th>VERDICT</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-body"></tbody>
+                        </table>
+                        <p class="result-empty history-empty" id="history-empty">Aucune analyse enregistrée. Lancez une vérification pour la retrouver ici.</p>
+                    </div>
+                    <a href="#history" class="view-all" id="view-all" hidden>Voir tout <span aria-hidden="true">↓</span></a>
+                </section>
+            </section>
 
-            </div>
+            <section class="page-view" id="page-about" data-page="about" hidden>
+                <section class="about-hero content-card">
+                    <span class="about-mark" aria-hidden="true">P</span>
+                    <div>
+                        <span class="eyebrow">À PROPOS DU PROJET</span>
+                        <h2>La prudence commence par une vérification.</h2>
+                        <p>PhishGuard est un détecteur de phishing qui estime le risque d’une URL à partir de sa structure, avant même que la page ne soit ouverte.</p>
+                    </div>
+                </section>
+                <div class="about-grid">
+                    <article class="content-card about-feature">
+                        <span class="feature-icon icon-blue" aria-hidden="true">⌁</span>
+                        <h3>Analyse de l’URL</h3>
+                        <p>Le modèle utilise 52 caractéristiques calculées à partir de l’adresse : aucune analyse du contenu HTML de la page.</p>
+                    </article>
+                    <article class="content-card about-feature">
+                        <span class="feature-icon icon-green" aria-hidden="true">◈</span>
+                        <h3>Modèle de Machine Learning</h3>
+                        <p>Un modèle Random Forest fournit une estimation du risque, avec un score de validation annoncé de 90,2 %.</p>
+                    </article>
+                    <article class="content-card about-feature">
+                        <span class="feature-icon icon-violet" aria-hidden="true">⌘</span>
+                        <h3>Deux modes d’exécution</h3>
+                        <p>L’application peut utiliser l’API FastAPI ou, dans le Space statique, exécuter le modèle dans le navigateur avec Pyodide.</p>
+                    </article>
+                </div>
+                <div class="about-disclaimer">
+                    <strong>À retenir</strong>
+                    <p>PhishGuard est un outil d’aide à la décision, pas une garantie de sécurité. Le résultat peut comporter des erreurs. En mode API, l’URL est transmise au serveur qui héberge l’API ; en mode statique, le traitement s’effectue dans le navigateur.</p>
+                </div>
+            </section>
 
-        </section>
+            <footer class="app-footer">
+                <span><strong>PhishGuard</strong> <span aria-hidden="true">·</span> Détection d’URL par Machine Learning</span>
+                <span>Utilisez les résultats avec discernement.</span>
+            </footer>
+        </main>
+    </div>
 
-
-        <!-- ABOUT -->
-        <footer id="apropos">
-            <h3>PhishGuard</h3>
-            <p>
-                Système intelligent de détection des URL de phishing
-                basé sur le Machine Learning.
-            </p>
-            <small>© 2026 - Phishing URL Detector | Tous droits réservés.</small>
-        </footer>
-
-    </main>
-
-</div>
-
-<script src="app.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>
